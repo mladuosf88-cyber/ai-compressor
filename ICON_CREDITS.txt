@@ -1,0 +1,6 @@
+اسم الأيقونة: film + minimize-2 (مركّبة)
+المصدر: https://github.com/lucide-icons/lucide
+المصمم/المشروع: Lucide Icons
+الترخيص: ISC / MIT
+تاريخ الجلب: 2026
+التعديلات: تلوين #00D46A/#22D3EE + دمج + تحويل إلى Adaptive Icon + mipmaps + monochrome

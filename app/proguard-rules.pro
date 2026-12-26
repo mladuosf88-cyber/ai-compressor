@@ -1,0 +1,17 @@
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
+-keepclasseswithmembernames class * { native <methods>; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+-keep class *$$serializer { *; }
+-keepclassmembers class * { @kotlinx.serialization.Serializable <fields>; }
+-keep class com.app.ai_compressor.agents.** { *; }
+-keep class com.app.ai_compressor.pipeline.** { *; }
+-keep class com.app.ai_compressor.storage.** { *; }
+-keep class com.app.ai_compressor.media.** { *; }
+-keep class com.app.ai_compressor.security.** { *; }
+-keep class com.app.ai_compressor.service.** { *; }
+-assumenosideeffects class android.util.Log { public static int d(...); public static int v(...); }
+-keep class com.arthenica.ffmpegkit.** { *; }
+-dontwarn com.arthenica.ffmpegkit.**
+-keep class com.github.luben.zstd.** { *; }
+-dontwarn com.github.luben.zstd.**

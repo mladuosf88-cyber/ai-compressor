@@ -1,0 +1,11 @@
+{
+  "models": [
+    {"name":"silero_vad.onnx","role":"vad","sha256":"1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"},
+    {"name":"u2netp.onnx","role":"segmentation","sha256":"309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"},
+    {"name":"ch_PP-OCRv4_det.onnx","role":"ocr_det","sha256":"30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff"},
+    {"name":"raft_small.onnx","role":"optical_flow","sha256":"92617526fd097efc219220ac836e9f82bc714f8ffd4e128d65757fca5507b9b0"},
+    {"name":"mobile_iqa.onnx","role":"quality_before","sha256":"c58b0c39b5b8f752b1b0ebf10e07e48406780ce3bf9d4647f8c43898748fe69c"},
+    {"name":"lpips_feature.onnx","role":"quality_after_optional","sha256":"fc131a6c6525e6f74e0cf8577046449312920e18d73f377900cd485dfe260051"},
+    {"name":"ssim","role":"quality_after_fallback","threshold":0.95}
+  ]
+}
