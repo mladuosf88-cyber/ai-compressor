@@ -71,7 +71,7 @@ class FinalExecutor(private val context: Context) {
 
     private fun supportsHevc(): Boolean = runCatching {
         MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
-            info.isDecoder && info.supportedTypes.any { type -> type.equals("video/hevc", ignoreCase = true) }
+            !info.isEncoder && info.supportedTypes.any { type -> type.equals("video/hevc", ignoreCase = true) }
         }
     }.getOrDefault(false)
 }
