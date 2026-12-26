@@ -1,12 +1,15 @@
 package com.app.ai_compressor.pipeline
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaCodecList
 import com.arthenica.ffmpegkit.FFmpegKit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 
 class FinalExecutor(private val context: Context) {
     suspend fun execute(itemId: String, script: ScriptFile, onProgress: (String) -> Unit): Boolean = withContext(Dispatchers.IO) {
@@ -21,6 +24,15 @@ class FinalExecutor(private val context: Context) {
         val codec = if (supportsHevc()) "libx265" else "libx264"
         val crf = quality?.optInt("crf", 22) ?: 22
         val outputDir = File(context.cacheDir, "work").also { it.mkdirs() }
+        val sourceType = source.optString("type", "video")
+
+        if (sourceType == "image") {
+            return@withContext compressImage(itemId, input, resolution, crf, outputDir, script, motion, onProgress)
+        }
+        if (sourceType == "audio") {
+            return@withContext compressAudio(itemId, input, crf, outputDir, script, motion, onProgress)
+        }
+
         val output = File(outputDir, "${itemId}_compressed.mp4")
 
         var filter = ""
@@ -74,4 +86,65 @@ class FinalExecutor(private val context: Context) {
             !info.isEncoder && info.supportedTypes.any { type -> type.equals("video/hevc", ignoreCase = true) }
         }
     }.getOrDefault(false)
+
+    private fun compressImage(itemId: String, input: String, resolution: JSONObject?, crf: Int, outputDir: File, script: ScriptFile, motion: JSONObject?, onProgress: (String) -> Unit): Boolean {
+        onProgress("جاري ضغط الصورة…")
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(input, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            script.append("executor", JSONObject().put("status", "failed").put("reason", "decode").put("success", false))
+            return false
+        }
+        val targetWidth = resolution?.optInt("targetWidth", 0) ?: 0
+        var sample = 1
+        if (targetWidth > 0) {
+            while (bounds.outWidth / (sample * 2) >= targetWidth) sample *= 2
+        }
+        val decoded = BitmapFactory.decodeFile(input, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        val scaled = if (targetWidth > 0 && decoded.width > targetWidth) {
+            val h = (decoded.height.toLong() * targetWidth / decoded.width).toInt().coerceAtLeast(1)
+            Bitmap.createScaledBitmap(decoded, targetWidth, h, true).also { if (it !== decoded) decoded.recycle() }
+        } else decoded
+        val output = File(outputDir, "${itemId}_compressed.jpg")
+        val jpegQuality = (100 - crf * 2).coerceIn(50, 92)
+        val ok = runCatching { FileOutputStream(output).use { scaled.compress(Bitmap.CompressFormat.JPEG, jpegQuality, it) } }.getOrDefault(false)
+        scaled.recycle()
+        script.append("executor", JSONObject().apply {
+            put("status", if (ok) "done" else "failed")
+            put("codec", "jpeg")
+            put("crf", crf)
+            put("quality", jpegQuality)
+            put("backgroundFps", motion?.optInt("backgroundFps", 8) ?: 8)
+            put("vidstab", false)
+            put("outputPath", output.absolutePath)
+            put("outputSizeBytes", output.length())
+            put("ssim", 0.0)
+            put("success", ok)
+        })
+        onProgress("جاري التحقق…")
+        return ok
+    }
+
+    private fun compressAudio(itemId: String, input: String, crf: Int, outputDir: File, script: ScriptFile, motion: JSONObject?, onProgress: (String) -> Unit): Boolean {
+        onProgress("جاري ضغط الصوت…")
+        val bitrateKbps = (256 - crf * 8).coerceIn(64, 160)
+        val output = File(outputDir, "${itemId}_compressed.ogg")
+        val command = "-i \"$input\" -vn -c:a libopus -b:a ${bitrateKbps}k -vbr on -y \"${output.absolutePath}\""
+        val session = FFmpegKit.execute(command)
+        val ok = session.returnCode.isValueSuccess && output.length() > 0
+        script.append("executor", JSONObject().apply {
+            put("status", if (ok) "done" else "failed")
+            put("codec", "libopus")
+            put("crf", crf)
+            put("bitrateKbps", bitrateKbps)
+            put("backgroundFps", motion?.optInt("backgroundFps", 8) ?: 8)
+            put("vidstab", false)
+            put("outputPath", output.absolutePath)
+            put("outputSizeBytes", output.length())
+            put("ssim", 0.0)
+            put("success", ok)
+        })
+        onProgress("جاري التحقق…")
+        return ok
+    }
 }

@@ -1,6 +1,8 @@
-اسم الأيقونة: film + minimize-2 (مركّبة)
+اسم الأيقونة: film + minimize-2 + sparkles (مركّبة)
 المصدر: https://github.com/lucide-icons/lucide
 المصمم/المشروع: Lucide Icons
 الترخيص: ISC / MIT
-تاريخ الجلب: 2026
-التعديلات: تلوين #00D46A/#22D3EE + دمج + تحويل إلى Adaptive Icon + mipmaps + monochrome
+تاريخ الجلب: 2026-12-27
+التعديلات: تلوين #00D46A (film) / #22D3EE (minimize-2) / #818CF8 (sparkles) + دمج على خلفية شفافة 512×512
++ Adaptive Icon (background متدرج #060709 → #151922 مع شبكة CTU + foreground + monochrome)
++ mipmaps مربعة ومستديرة (mdpi 48، hdpi 72، xhdpi 96، xxhdpi 144، xxxhdpi 192)

@@ -1,5 +1,13 @@
 package com.app.ai_compressor.theme
+
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
-data class AppShapes(val card: RoundedCornerShape=RoundedCornerShape(14.dp),val button: RoundedCornerShape=RoundedCornerShape(24.dp),val chip: RoundedCornerShape=RoundedCornerShape(8.dp),val sheet: RoundedCornerShape=RoundedCornerShape(topStart=20.dp,topEnd=20.dp))
-val DefaultAppShapes = AppShapes()
+
+val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp)
+)
