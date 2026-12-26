@@ -88,9 +88,12 @@ jobs:
           set -euo pipefail
           APK="$APK_PATH"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -p 4 "$APK"
+          # minSdk 28 => Android 28+ uses the v3 block; prove v3 with the default range...
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apksigner.log
-          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' apksigner.log
           grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' apksigner.log
+          # ...and prove the v2 block exists by verifying the SDK 24-27 range.
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs --min-sdk-version 24 "$APK" | tee apksigner-v2.log
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' apksigner-v2.log
           echo "APK size: $(stat -c '%s' "$APK") bytes"
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
