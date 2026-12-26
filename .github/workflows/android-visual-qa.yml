@@ -62,22 +62,27 @@ jobs:
           test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
           mkdir -p keystore
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > keystore/release.jks
-          printf 'KEY_ALIAS=%s\nKEYSTORE_PASSWORD=%s\nKEY_PASSWORD=%s\nKEYSTORE_FILE=keystore/release.jks\n' "$KEY_ALIAS" "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" > keystore/keystore.properties
-          chmod 600 keystore/release.jks keystore/keystore.properties
-      - name: Build signed release
+          chmod 600 keystore/release.jks
+      - name: Build unsigned release
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - name: Zipalign and sign APK (v2 + v3)
         env:
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
-            -Pandroid.injected.signing.store.file=$PWD/keystore/release.jks \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
-            -Pandroid.injected.signing.v1-enabled=false \
-            -Pandroid.injected.signing.v2-enabled=true \
-            -Pandroid.injected.signing.v3-enabled=true
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          UNSIGNED=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$UNSIGNED"
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" app/build/outputs/apk/release/app-release-aligned.apk
+          "$BT/apksigner" sign --ks keystore/release.jks --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --out "$APK_PATH" app/build/outputs/apk/release/app-release-aligned.apk
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -rf keystore
       - name: Verify APK
         run: |
           set -euo pipefail
