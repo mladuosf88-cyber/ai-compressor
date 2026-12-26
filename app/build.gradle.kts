@@ -16,7 +16,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         resourceConfigurations += listOf("ar", "en")
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
     signingConfigs {
         val ksProps = rootProject.file("keystore/keystore.properties")
