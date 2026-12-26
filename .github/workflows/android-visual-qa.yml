@@ -74,13 +74,18 @@ jobs:
             -Pandroid.injected.signing.store.file=$PWD/keystore/release.jks \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            -Pandroid.injected.signing.v1-enabled=false \
+            -Pandroid.injected.signing.v2-enabled=true \
+            -Pandroid.injected.signing.v3-enabled=true
       - name: Verify APK
         run: |
           set -euo pipefail
           APK="$APK_PATH"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -p 4 "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apksigner.log
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' apksigner.log
+          grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' apksigner.log
           echo "APK size: $(stat -c '%s' "$APK") bytes"
           sha256sum "$APK"
       - uses: actions/upload-artifact@v4
